@@ -17,7 +17,7 @@ class Manager implements ManagerInterface
 	 */
 	public function addProxy(ProxyInterface $proxy)
 	{
-		$this->proxies->attach($proxy);
+		$this->proxies->offsetSet($proxy);
 	}
 
 	/** {@inheritdoc} */

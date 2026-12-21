@@ -43,6 +43,8 @@ jobs:
             symfony: '6.4'
           - php: '8.4'
             symfony: '6.4'
+          - php: '8.5'
+            symfony: '6.4'
           - php: '7.4'
             symfony: '4.4'
             deps: lowest
