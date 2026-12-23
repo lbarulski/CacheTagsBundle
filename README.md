@@ -99,7 +99,7 @@ cache_tags:
 
 ### Upgrade from 2.x
 
-- PHP 8.0 or later is required. Symfony 7 is supported.
+- PHP 8.0 or later and Symfony 3.4 or later are required. Symfony 7 is supported.
 - The docblock form is not read any more. Change `@CacheTag\Plain("name")` to `#[CacheTag\Plain('name')]` and
   `@CacheTag\RequestAttribute("name")` to `#[CacheTag\RequestAttribute('name')]`. Search for the short form too, for
   example `@Plain("name")`: **a docblock that you miss can mean a missing tag with no error.**
