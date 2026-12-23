@@ -38,7 +38,7 @@ $ composer require lbarulski/cache-tags-bundle
 ```json
 {
   "require": {
-    "lbarulski/cache-tags-bundle": "2.0.x-dev"
+    "lbarulski/cache-tags-bundle": "^3.0"
   }
 }
 ```
@@ -46,7 +46,7 @@ $ composer require lbarulski/cache-tags-bundle
 2. Run the composer to download the bundle
 
 ```bash
-$ composer require 'lbarulski/cache-tags-bundle:2.0.x-dev'
+$ composer require 'lbarulski/cache-tags-bundle:^3.0'
 ```
 
 ### Add this bundle to your application's kernel
@@ -97,6 +97,13 @@ cache_tags:
 
 `host_header` Allows to spoof request host header; Optional, defaults to `host` value
 
+### Upgrade from 2.x
+
+- PHP 8.0 or later is required. Symfony 7 is supported.
+- `sensio/framework-extra-bundle` and `doctrine/annotations` are not required any more.
+- The docblock form is not read any more. Change `@CacheTag\Plain("name")` to `#[CacheTag\Plain('name')]` and
+  `@CacheTag\RequestAttribute("name")` to `#[CacheTag\RequestAttribute('name')]`.
+
 ### Usage examples:
 
 #### Controller: plain cache tag
@@ -107,9 +114,7 @@ cache_tags:
 use lbarulski\CacheTagsBundle\Annotation\CacheTag\Plain;
 ...
 
-/**
- * @CacheTag\Plain("article_name")
- **/
+#[Plain('article_name')]
 public function articleAction(Request $request)
 {
     ...
@@ -144,13 +149,10 @@ class Article implements CacheTagInterface
 // Acme\MainBundle\Controller\ArticleController.php
 
 use lbarulski\CacheTagsBundle\Annotation\CacheTag\RequestAttribute;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 ...
 
-/**
- * @ParamConverter("article")
- * @CacheTag\RequestAttribute("article")
- **/
+// `article` must be an attribute of the request when the `kernel.controller` event ends
+#[RequestAttribute('article')]
 public function articleAction(Article $article)
 {
     ...

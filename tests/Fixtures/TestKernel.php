@@ -3,7 +3,6 @@
 namespace lbarulski\CacheTagsBundle\Tests\Fixtures;
 
 use lbarulski\CacheTagsBundle\CacheTagsBundle;
-use Sensio\Bundle\FrameworkExtraBundle\SensioFrameworkExtraBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -26,7 +25,6 @@ class TestKernel extends Kernel implements CompilerPassInterface
 	{
 		return [
 			new FrameworkBundle(),
-			new SensioFrameworkExtraBundle(),
 			new CacheTagsBundle(),
 		];
 	}
@@ -35,16 +33,7 @@ class TestKernel extends Kernel implements CompilerPassInterface
 	{
 		$loader->load(function (ContainerBuilder $container) {
 			$container->loadFromExtension('framework', [
-				'secret'      => 'test',
-				'annotations' => ['enabled' => true],
-			]);
-			// Sensio registers the controller annotation listener only when a feature is enabled.
-			$container->loadFromExtension('sensio_framework_extra', [
-				'router'   => ['annotations' => false],
-				'request'  => ['converters' => false],
-				'view'     => ['annotations' => false],
-				'cache'    => ['annotations' => true],
-				'security' => ['annotations' => false],
+				'secret' => 'test',
 			]);
 			$container->loadFromExtension('cache_tags', [
 				'response' => [],

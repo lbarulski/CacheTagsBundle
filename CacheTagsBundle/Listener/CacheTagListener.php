@@ -25,6 +25,44 @@ class CacheTagListener
 	}
 
 	/**
+	 * Stores the cache tag attributes of the controller in the request.
+	 *
+	 * This runs before requestAttribute() and plain(): a listener in between may replace the controller,
+	 * and the tags stay those of the controller that the request was routed to.
+	 *
+	 * @param FilterControllerEvent|ControllerEvent $event
+	 */
+	public function readAttributes($event)
+	{
+		$controller = $event->getController();
+
+		if (is_object($controller) && method_exists($controller, '__invoke'))
+		{
+			$controller = [$controller, '__invoke'];
+		}
+
+		if (!is_array($controller) || !method_exists($controller[0], $controller[1]))
+		{
+			return;
+		}
+
+		$method = new \ReflectionMethod($controller[0], $controller[1]);
+		foreach ([RequestAttribute::class, Plain::class] as $class)
+		{
+			$configurations = [];
+			foreach ($method->getAttributes($class, \ReflectionAttribute::IS_INSTANCEOF) as $attribute)
+			{
+				$configurations[] = $attribute->newInstance();
+			}
+
+			if ($configurations)
+			{
+				$event->getRequest()->attributes->set($this->getAliasName($class::ALIAS), $configurations);
+			}
+		}
+	}
+
+	/**
 	 * @param FilterControllerEvent|ControllerEvent $event
 	 */
 	public function requestAttribute($event)
