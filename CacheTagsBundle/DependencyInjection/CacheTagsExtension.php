@@ -5,7 +5,6 @@ namespace lbarulski\CacheTagsBundle\DependencyInjection;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Config\FileLocator;
-use Symfony\Component\DependencyInjection\DefinitionDecorator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 use Symfony\Component\DependencyInjection\Loader;
@@ -41,10 +40,7 @@ class CacheTagsExtension extends Extension
 		{
 			$id  = sprintf('cache_tags.invalidator.proxy.varnish.%d', $index);
 
-            $def = class_exists(ChildDefinition::class) ?
-                new ChildDefinition(self::PROXY_INVALIDATOR_VARNISH)
-                :
-                new DefinitionDecorator(self::PROXY_INVALIDATOR_VARNISH);
+			$def = new ChildDefinition(self::PROXY_INVALIDATOR_VARNISH);
 
 			$def->setArguments([
 				$varnishConfig['host'],

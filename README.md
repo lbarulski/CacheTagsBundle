@@ -38,7 +38,7 @@ $ composer require lbarulski/cache-tags-bundle
 ```json
 {
   "require": {
-    "lbarulski/cache-tags-bundle": "2.0.x-dev"
+    "lbarulski/cache-tags-bundle": "^3.0"
   }
 }
 ```
@@ -46,7 +46,7 @@ $ composer require lbarulski/cache-tags-bundle
 2. Run the composer to download the bundle
 
 ```bash
-$ composer require 'lbarulski/cache-tags-bundle:2.0.x-dev'
+$ composer require 'lbarulski/cache-tags-bundle:^3.0'
 ```
 
 ### Add this bundle to your application's kernel
@@ -97,6 +97,19 @@ cache_tags:
 
 `host_header` Allows to spoof request host header; Optional, defaults to `host` value
 
+### Upgrade from 2.x
+
+- PHP 8.0 or later and Symfony 5.4 or later are required. Symfony 7 is supported. Applications on Symfony 3.4 or 4.4 can
+  stay on version 2 of this bundle.
+- The docblock form is not read any more. Change `@CacheTag\Plain("name")` to `#[CacheTag\Plain('name')]` and
+  `@CacheTag\RequestAttribute("name")` to `#[CacheTag\RequestAttribute('name')]`. Search for the short form too, for
+  example `@Plain("name")`: **a docblock that you miss can mean a missing tag with no error.**
+- This bundle does not require `sensio/framework-extra-bundle` and `doctrine/annotations` any more. If your application
+  uses one of them itself, require it in the `composer.json` of the application.
+- `Plain` and `RequestAttribute` no longer have `getAliasName()` and `allowArray()`, and they cannot be created without
+  a name: use `new Plain('name')`.
+- Generated proxy classes of controllers (`__CG__` in the class name) are no longer resolved to the real class.
+
 ### Usage examples:
 
 #### Controller: plain cache tag
@@ -107,9 +120,7 @@ cache_tags:
 use lbarulski\CacheTagsBundle\Annotation\CacheTag\Plain;
 ...
 
-/**
- * @CacheTag\Plain("article_name")
- **/
+#[Plain('article_name')]
 public function articleAction(Request $request)
 {
     ...
@@ -144,13 +155,9 @@ class Article implements CacheTagInterface
 // Acme\MainBundle\Controller\ArticleController.php
 
 use lbarulski\CacheTagsBundle\Annotation\CacheTag\RequestAttribute;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 ...
 
-/**
- * @ParamConverter("article")
- * @CacheTag\RequestAttribute("article")
- **/
+#[RequestAttribute('article')]
 public function articleAction(Article $article)
 {
     ...
@@ -162,6 +169,13 @@ public function articleAction(Article $article)
     return $response;
 }
 ```
+
+The object must be in the request attributes (`$request->attributes`) before the listener of this bundle runs on
+`kernel.controller` with priority -255. Your own `kernel.controller` listener can write it, for example.
+
+**`RequestAttribute` does not work with `#[MapEntity]` and other value resolvers.** They run after `kernel.controller`
+and do not write the object to the request attributes. The attribute then holds nothing, or only the raw route value,
+which is not a `CacheTagInterface`.
 
 #### View Template: use esi controller
 

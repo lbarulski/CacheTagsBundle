@@ -2,39 +2,17 @@
 
 namespace lbarulski\CacheTagsBundle\Annotation\CacheTag;
 
-use Doctrine\Common\Annotations\Annotation\Required;
-use Doctrine\Common\Annotations\Annotation\Target;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ConfigurationInterface;
-
-/**
- * @Annotation
- * @Target("METHOD")
- */
-class Plain implements ConfigurationInterface
+/** Tags the response of a controller method with a fixed name. */
+#[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
+class Plain
 {
 	public const ALIAS = 'cache_tag_plain';
 
-	/**
-	 * @Required()
-	 * @var string
-	 */
+	/** @var string */
 	public $name;
 
-	/**
-	 * Returns the alias name for an annotated configuration.
-	 * @return string
-	 */
-	public function getAliasName()
+	public function __construct(string $name)
 	{
-		return self::ALIAS;
-	}
-
-	/**
-	 * Returns whether multiple annotations of this type are allowed
-	 * @return bool
-	 */
-	public function allowArray()
-	{
-		return true;
+		$this->name = $name;
 	}
 }

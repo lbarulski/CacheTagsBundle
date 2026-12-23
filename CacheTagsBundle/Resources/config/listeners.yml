@@ -14,6 +14,7 @@ services:
         class:      "%cache_tags.listener.cache_tag.class%"
         arguments:  ["@cache_tags.tagger.repository"]
         tags:
+            - { name: kernel.event_listener, event: kernel.controller, method: readAttributes, priority: 0 }
             - { name: kernel.event_listener, event: kernel.controller, method: requestAttribute, priority: -255 }
             - { name: kernel.event_listener, event: kernel.controller, method: plain, priority: -255 }
 

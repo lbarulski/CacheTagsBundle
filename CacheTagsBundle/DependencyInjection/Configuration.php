@@ -2,7 +2,6 @@
 
 namespace lbarulski\CacheTagsBundle\DependencyInjection;
 
-use Symfony\Component\Config\Definition\BaseNode;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
@@ -26,14 +25,11 @@ class Configuration implements ConfigurationInterface
 	/**
 	 * {@inheritdoc}
 	 */
-	public function getConfigTreeBuilder()
+	public function getConfigTreeBuilder(): TreeBuilder
 	{
 		$treeBuilder = new TreeBuilder($this->alias);
 
-		$rootNode = method_exists($treeBuilder, 'getRootNode') ?
-			$treeBuilder->getRootNode()
-			:
-			$treeBuilder->root($this->alias); // BC layer for symfony/config 4.1 and older
+		$rootNode = $treeBuilder->getRootNode();
 
 		$this->addResponseNode($rootNode);
 		$this->addProxiesNode($rootNode);
@@ -81,15 +77,7 @@ class Configuration implements ConfigurationInterface
 		$varnishOptions->children()->scalarNode('header')->defaultValue('X-CACHE-TAG')->end();
 		$hostHeaderNode = $varnishOptions->children()->scalarNode('host_header');
 		$hostHeaderDeprecation = 'The child node "%node%" at path "%path%" is deprecated. Add "Host" header via "headers" instead';
-		// Symfony 5.1 added the package and version arguments; 6.0 requires them
-		if (method_exists(BaseNode::class, 'getDeprecation'))
-		{
-			$hostHeaderNode->setDeprecated('lbarulski/cache-tags-bundle', '2.0', $hostHeaderDeprecation);
-		}
-		else
-		{
-			$hostHeaderNode->setDeprecated($hostHeaderDeprecation);
-		}
+		$hostHeaderNode->setDeprecated('lbarulski/cache-tags-bundle', '2.0', $hostHeaderDeprecation);
 		$hostHeaderNode->defaultNull()->end();
 		$varnishOptions->children()->booleanNode('ssl_verify_peer')->defaultFalse()->end();
 		$varnishOptions->children()->arrayNode('headers')
