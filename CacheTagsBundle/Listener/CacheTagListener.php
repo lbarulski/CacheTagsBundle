@@ -7,7 +7,6 @@ use lbarulski\CacheTagsBundle\Annotation\CacheTag\RequestAttribute;
 use lbarulski\CacheTagsBundle\Service\Repository;
 use lbarulski\CacheTagsBundle\Tag\Plain as PlainTag;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
-use Symfony\Component\HttpKernel\Event\FilterControllerEvent;
 
 class CacheTagListener
 {
@@ -29,10 +28,8 @@ class CacheTagListener
 	 *
 	 * This runs before requestAttribute() and plain(): a listener in between may replace the controller,
 	 * and the tags stay those of the controller that the request was routed to.
-	 *
-	 * @param FilterControllerEvent|ControllerEvent $event
 	 */
-	public function readAttributes($event)
+	public function readAttributes(ControllerEvent $event)
 	{
 		$controller = $event->getController();
 
@@ -62,10 +59,7 @@ class CacheTagListener
 		}
 	}
 
-	/**
-	 * @param FilterControllerEvent|ControllerEvent $event
-	 */
-	public function requestAttribute($event)
+	public function requestAttribute(ControllerEvent $event)
 	{
 		$request = $event->getRequest();
 		$aliasName = $this->getAliasName(RequestAttribute::ALIAS);
@@ -88,10 +82,7 @@ class CacheTagListener
 
 	}
 
-	/**
-	 * @param FilterControllerEvent|ControllerEvent $event
-	 */
-	public function plain($event)
+	public function plain(ControllerEvent $event)
 	{
 		$request = $event->getRequest();
 		$aliasName = $this->getAliasName(Plain::ALIAS);
